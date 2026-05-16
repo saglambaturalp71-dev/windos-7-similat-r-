@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows 7 Enterprise</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* Orijinal Windows 7 Arka Planı */
+        #desktop {
+            width: 100%;
+            height: calc(100% - 40px);
+            background: url('https://images.hdqwalls.com/download/windows-7-official-original-4k-eb.jpg') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 5px;
+        }
+
+        /* Orijinal İkon Yapısı */
+        .desktop-icon {
+            width: 76px;
+            height: 76px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .desktop-icon:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.4);
+        }
+
+        .desktop-icon img {
+            width: 48px;
+            height: 48px;
+        }
+
+        .desktop-icon span {
+            color: white;
+            font-size: 11px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+            margin-top: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* BİREBİR WINDOWS 7 AERO PENCERE TASARIMI */
+        .window {
+            position: absolute;
+            width: 550px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(43, 103, 153, 0.8);
+            border-radius: 6px 6px 0 0;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.6);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        /* Gerçek Cam (Aero) Efektli Başlık Çubuğu */
+        .window-header {
+            padding: 8px 10px;
+            background: linear-gradient(to bottom, rgba(198, 225, 245, 0.7) 0%, rgba(142, 186, 221, 0.6) 50%, rgba(99, 149, 191, 0.6) 51%, rgba(135, 184, 222, 0.7) 100%);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            backdrop-filter: blur(8px);
+            height: 32px;
+        }
+
+        .window-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #1e395b;
+            font-size: 12px;
+            font-weight: 500;
+            text-shadow: 0 0 8px rgba(255,255,255,0.8);
+        }
+
+        .window-title img {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Orijinal Kapatma, Küçültme Butonları */
+        .window-controls {
+            display: flex;
+            gap: 2px;
+        }
+
+        .window-controls button {
+            width: 28px;
+            height: 18px;
+            border: 1px solid rgba(0,0,0,0.3);
+            background: linear-gradient(to bottom, #fcfcfc, #e1e1e1);
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+            color: #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .window-controls button:hover {
+            background: linear-gradient(to bottom, #e5f1fb, #bddcf4);
+        }
+
+        .window-controls .close-btn {
+            width: 45px;
+            background: linear-gradient(to bottom, #f89878, #d84828);
+            color: white;
+            border: 1px solid #7c2010;
+            font-weight: bold;
+        }
+
+        .window-controls .close-btn:hover {
+            background: linear-gradient(to bottom, #ff6c40, #e02000);
+            box-shadow: 0 0 4px rgba(255,0,0,0.5);
+        }
+
+        /* Pencere İç Gövdesi */
+        .window-body {
+            flex-grow: 1;
+            background: white;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Not Defteri Alanı */
+        .window-body textarea {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 5px;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+        }
+
+        /* Bilgisayarım İç Tasarımı */
+        .computer-content {
+            padding: 15px;
+            font-size: 13px;
+            color: #333;
+        }
+        .drive-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 15px;
+            padding: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .drive-box:hover {
+            background: #e9f2f9;
+            border: 1px solid #b8d6ec;
+        }
+        .drive-details {
+            display: flex;
+            flex-direction: column;
+            width: 200px;
+        }
+        .drive-bar {
+            width: 100%;
+            height: 12px;
+            border: 1px solid #999;
+            background: #e6e6e6;
+            margin-top: 3px;
+            border-radius: 1px;
+            overflow: hidden;
+        }
+        .drive-fill {
+            height: 100%;
+            background: linear-gradient(to bottom, #a1d8f7, #309bdf);
+        }
+
+        /* GÖREV ÇUBUĞU (AERO TASKBAR) */
+        #taskbar {
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(120, 165, 210, 0.4) 0%, rgba(60, 105, 150, 0.5) 40%, rgba(25, 55, 90, 0.6) 41%, rgba(45, 85, 130, 0.5) 100%);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 9999;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Orijinal Küre Başlat Butonu */
+        #start-button {
+            width: 52px;
+            height: 52px;
+            position: absolute;
+            bottom: -3px;
+            left: 5px;
+            cursor: pointer;
+            z-index: 100000;
+            transition: transform 0.1s;
+        }
+
+        #start-button img {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0px 2px 5px rgba(0,0,0,0.5));
+        }
+
+        #start-button:hover {
+            filter: brightness(1.15);
+        }
+
+        /* Aktif Çalışan Uygulamaların Alt Çubuktaki Kutuları */
+        #running-apps {
+            margin-left: 65px;
+            display: flex;
+            gap: 5px;
+            height: 100%;
+            align-items: center;
+        }
+
+        .taskbar-app {
+            width: 50px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .taskbar-app:hover {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: inset 0 0 5px rgba(255,255,255,0.4);
+        }
+        .taskbar-app img {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* SAĞ ALT SİSTEM ÇEKMECESİ VE SAAT */
+        #system-tray {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            color: white;
+        }
+
+        #time-container {
+            font-size: 11px;
+            text-align: center;
+            padding: 0 10px;
+            cursor: pointer;
+            line-height: 1.3;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        #time-container:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Orijinal En Sağdaki Dikdörtgen "Masaüstünü Göster" Çubuğu */
+        #show-desktop-btn {
+            width: 14px;
+            height: 100%;
+            border-left: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+            cursor: pointer;
+        }
+        #show-desktop-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* ORIJINAL BAŞLAT MENÜSÜ */
+        #start-menu {
+            position: absolute;
+            bottom: 40px;
+            left: 2px;
+            width: 390px;
+            height: 480px;
+            background: linear-gradient(to bottom, rgba(235, 243, 253, 0.96), rgba(200, 219, 241, 0.96));
+            border: 1px solid #1a3552;
+            border-radius: 6px 6px 0 0;
+            display: none;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.5);
+            z-index: 99999;
+            backdrop-filter: blur(12px);
+            padding: 6px;
+        }
+
+        .start-menu-content {
+            display: flex;
+            height: calc(100% - 35px);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* Sol Bölüm (Program Listesi) */
+        .start-left {
+            width: 62%;
+            background: white;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .start-item {
+            display: flex;
+            align-items: center;
+            padding: 5px 8px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #111;
+        }
+
+        .start-item:hover {
+            background: linear-gradient(to bottom, #eaf4fc, #bee0f7);
+            border: 1px solid #a7d3f3;
+            padding: 4px 7px;
+        }
+
+        .start-item img {
+            width: 32px;
+            height: 32px;
+            margin-right: 10px;
+        }
+
+        /* Sağ Koyu Mavi Bölüm (Kullanıcı Klasörleri) */
+        .start-right {
+            width: 38%;
+            background: linear-gradient(to right, rgba(220,235,250,0.8), rgba(195,215,240,0.9));
+            border-left: 1px solid rgba(0,0,0,0.1);
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        .right-item {
+            color: #1e395b;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 2px;
+        }
+
+        .right-item:hover {
+            background: rgba(255,255,255,0.4);
+            color: #000;
+        }
+
+        /* Arama Kutusu ve Kapatma Butonu */
+        .start-footer {
+            height: 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 2px 0 2px;
+        }
+
+        .start-search-box {
+            width: 70%;
+            height: 24px;
+            border: 1px solid #7f9db9;
+            border-radius: 2px;
+            padding: 0 6px;
+            font-size: 11px;
+            font-style: italic;
+            outline: none;
+        }
+
+        .shutdown-btn {
+            background: linear-gradient(to bottom, #356895, #1d3b5a);
+            border: 1px solid #10253d;
+            color: white;
+            padding: 3px 12px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 3px;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        .shutdown-btn:hover {
+            filter: brightness(1.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MASAÜSTÜ SİMGELERİ -->
+    <div id="desktop">
+        
+        <div class="desktop-icon" onclick="openWindow('computer-win')">
+            <img src="https://win7simu.com/assets/icons/computer.png" alt="Computer">
+            <span>Bilgisayar</span>
+        </div>
+
+        <div class="desktop-icon" onclick="openWindow('notepad-win')">
+            <img src="https://win7simu.com/assets/icons/notepad.png" alt="Notepad">
+            <span>Not Defteri</span>
+        </div>
+
+        <!-- PENCERE 1: BİLGİSAYARIM -->
+        <div id="computer-win" class="window" onclick="bringToFront(this)">
+            <div class="window-header" onmousedown="dragElement(this.parentElement)">
+                <div class="window-title">
+                    <img src="https://win7simu.com/assets/icons/computer.png">
+                    Bilgisayar
+                </div>
+                <div class="window-controls">
+                    <button onclick="closeWindow('computer-win')" class="close-btn">X</button>
+                </div>
+            </div>
+            <div class="window-body">
+                <div class="computer-content">
+                    <span style="color: #1e395b; font-weight: bold;">Hard Disk Sürücüleri (2)</span>
+                    <hr style="border: 0; border-top: 1px solid #ccc; margin-top: 5px;">
+                    
+                    <!-- C Sürücüsü -->
+                    <div class="drive-box">
+                        <img src="https://win7simu.com/assets/icons/hdd.png" width="48">
+                        <div class="drive-details">
+                            <span>Yerel Disk (C:)</span>
+                            <div class="drive-bar"><div class="drive-fill" style="width: 60%;"></div></div>
+                            <span style="font-size: 11px; color: #666; margin-top: 2px;">118 GB boş / 249 GB</span>
+                        </div>
+                    </div>
+
+                    <!-- D Sürücüsü -->
+                    <div class="drive-box">
+                        <img src="https://win7simu.com/assets/icons/hdd.png" width="48">
+                        <div class="drive-details">
+                            <span>Kali Boot (D:)</span>
+                            <div class="drive-bar"><div class="drive-fill" style="width: 30%;"></div></div>
+                            <span style="font-size: 11px; color: #666; margin-top: 2px;">42.1 GB boş / 59.9 GB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PENCERE 2: NOT DEFTERİ -->
+        <div id="notepad-win" class="window" onclick="bringToFront(this)">
+            <div class="window-header" onmousedown="dragElement(this.parentElement)">
+                <div class="window-title">
+                    <img src="https://win7simu.com/assets/icons/notepad.png">
+                    Adsız - Not Defteri
+                </div>
+                <div class="window-controls">
+                    <button onclick="closeWindow('notepad-win')" class="close-btn">X</button>
+                </div>
+            </div>
+            <div class="window-body">
+                <textarea placeholder="Metin yazmaya başlayın..."></textarea>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- WINDOWS 7 BAŞLAT MENÜSÜ -->
+    <div id="start-menu">
+        <div class="start-menu-content">
+            <div class="start-left">
+                <div class="start-item" onclick="openWindow('notepad-win'); toggleStartMenu()">
+                    <img src="https://win7simu.com/assets/icons/notepad.png">
+                    <span>Not Defteri</span>
+                </div>
+                <div class="start-item" onclick="openWindow('computer-win'); toggleStartMenu()">
+                    <img src="https://win7simu.com/assets/icons/computer.png">
+                    <span>Bilgisayar</span>
+                </div>
+            </div>
+            <div class="start-right">
+                <div class="right-item" onclick="openWindow('computer-win'); toggleStartMenu()">Belgeler</div>
+                <div class="right-item">Resimler</div>
+                <div class="right-item">Müzik</div>
+                <hr style="border:0; border-top: 1px solid rgba(0,0,0,0.15)">
+                <div class="right-item">Denetim Masası</div>
+                <div class="right-item">Aygıtlar ve Yazıcılar</div>
+            </div>
+        </div>
+        <div class="start-footer">
+            <input type="text" class="start-search-box" placeholder="Programları ve dosyaları ara">
+            <button class="shutdown-btn" onclick="alert('Sistem kapatılıyor...')">Sistemi Kapat</button>
+        </div>
+    </div>
+
+    <!-- GÖREV ÇUBUĞU (TASKBAR) -->
+    <div id="taskbar">
+        <!-- Orijinal Küre Logosu -->
+        <div id="start-button" onclick="toggleStartMenu()">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/ee/Windows_Start_Menu_Logo_%282009-2014%29.png" alt="Start">
+        </div>
+        
+        <!-- Alt Çubuk Aktif Uygulama Simgeleri -->
+        <div id="running-apps">
+            <div class="taskbar-app" onclick="openWindow('computer-win')">
+                <img src="https://win7simu.com/assets/icons/computer.png">
+            </div>
+            <div class="taskbar-app" onclick="openWindow('notepad-win')">
+                <img src="https://win7simu.com/assets/icons/notepad.png">
+            </div>
+        </div>
+
+        <!-- Sağ Alt Köşe Saat Çekmecesi -->
+        <div id="system-tray">
+            <div id="time-container">
+                <div id="clock">00:00</div>
+                <div id="date">17.05.2026</div>
+            </div>
+            <!-- Masaüstünü Göster Çubuğu -->
+            <div id="show-desktop-btn" onclick="minimizeAll()"></div>
+        </div>
+    </div>
+
+    <script>
+        // GERÇEK ZAMANLI SAAT VE TARİH AYARI
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours().toString().padStart(2, '0');
+            let minutes = now.getMinutes().toString().padStart(2, '0');
+            let day = now.getDate().toString().padStart(2, '0');
+            let month = (now.getMonth() + 1).toString().padStart(2, '0');
+            let year = now.getFullYear();
+
+            document.getElementById('clock').innerText = `${hours}:${minutes}`;
+            document.getElementById('date').innerText = `${day}.${month}.${year}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // BAŞLAT MENÜSÜ AÇ / KAPAT
+        function toggleStartMenu() {
+            const menu = document.getElementById('start-menu');
+            menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // Masaüstü arka planına tıklanınca başlat menüsünü gizle
+        document.getElementById('desktop').addEventListener('click', function(e) {
+            if(e.target.id === 'desktop') {
+                document.getElementById('start-menu').style.display = 'none';
+            }
+        });
+
+        // PENCERELERİ AÇMA / KAPATMA MANTIĞI
+        function openWindow(id) {
+            const win = document.getElementById(id);
+            win.style.display = 'flex';
+            // İlk açılışta ekranın ortalarına yakın konumlandır
+            if(!win.style.top) {
+                win.style.top = '80px';
+                win.style.left = '120px';
+            }
+            bringToFront(win);
+        }
+
+        function closeWindow(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // PENCEREYE TIKLANDIĞINDA ÖNE GETİRME (Z-INDEX)
+        function bringToFront(windowEl) {
+            document.querySelectorAll('.window').forEach(w => w.style.zIndex = '10');
+            windowEl.style.zIndex = '100';
+        }
+
+        // EN SAĞ ALTTAKİ ÇUBUK: TÜM PENCERELERİ GİZLE
+        function minimizeAll() {
+            document.querySelectorAll('.window').forEach(w => w.style.display = 'none');
+        }
+
+        // GERÇEKÇİ SÜRÜKLE BIRAK SİSTEMİ
+        function dragElement(elmnt) {
+            var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            elmnt.onmousedown = dragMouseDown;
+
+            function dragMouseDown(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                
+                // Pencerenin üst sınırlarının dışarı kaçmasını engeller
+                let topPos = elmnt.offsetTop - pos2;
+                let leftPos = elmnt.offsetLeft - pos1;
+                
+                if (topPos < 0) topPos = 0;
+
+                elmnt.style.top = topPos + "px";
+                elmnt.style.left = leftPos + "px";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+    </script>
+</body>
+</html>
